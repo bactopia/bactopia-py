@@ -121,7 +121,7 @@ click.rich_click.OPTION_GROUPS = {
     "-k",
     required=False,
     default=os.environ.get("NCBI_API_KEY", None),
-    help="The API key to use for the NCBI API",
+    help="The API key to use for the NCBI API (If set, falls back on NCBI_API_KEY environment variable)",
 )
 @click.option(
     "--chunk-size",

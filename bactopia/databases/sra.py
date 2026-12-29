@@ -69,19 +69,22 @@ def normalize_sra_fields(records: list[dict]) -> list[dict]:
     return records
 
 
-def get_sra_metadata(query: str, is_accession: bool, limit: int) -> list:
+def get_sra_metadata(
+    query: str, is_accession: bool, limit: int, api_key: str | None = None
+) -> list:
     """Fetch metadata from SRA via pysradb.
 
     Args:
         query: The query to search for (accession or NCBI query string).
         is_accession: If the query is an accession or not.
         limit: The maximum number of records to return.
+        api_key: Optional NCBI API key for authenticated E-utilities requests.
 
     Returns:
         list: [success: bool, data: list[dict]]
     """
     try:
-        db = SRAweb()
+        db = SRAweb(api_key=api_key or None)
         df = db.search_sra(
             query,
             detailed=True,

@@ -154,3 +154,28 @@ class TestGetRunInfo:
         )
         assert success is False
         assert source == "none"
+
+    def test_api_key_forwarded_to_sra(self, mocker):
+        mock_sra = mocker.patch(
+            "bactopia.databases.sra.get_sra_metadata",
+            return_value=[True, [{"run_accession": "SRR123"}]],
+        )
+        success, data, source = get_run_info(
+            "SRR123",
+            "SRR123",
+            is_accession=True,
+            limit=10,
+            provider="sra",
+            api_key="secret",
+        )
+        assert success is True
+        assert source == "sra"
+        assert mock_sra.call_args.kwargs["api_key"] == "secret"
+
+    def test_api_key_none_by_default(self, mocker):
+        mock_sra = mocker.patch(
+            "bactopia.databases.sra.get_sra_metadata",
+            return_value=[True, [{"run_accession": "SRR123"}]],
+        )
+        get_run_info("SRR123", "SRR123", is_accession=True, limit=10, provider="sra")
+        assert mock_sra.call_args.kwargs["api_key"] is None

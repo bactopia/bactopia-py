@@ -63,6 +63,7 @@ def get_run_info(
     limit: int = 1000000,
     provider: str = "ena",
     only_provider: bool = False,
+    api_key: str | None = None,
 ) -> tuple:
     """Retrieve a list of samples available from ENA and/or SRA.
 
@@ -76,6 +77,7 @@ def get_run_info(
         limit: The maximum number of records to return.
         provider: Which provider to query first ("ena" or "sra").
         only_provider: If True, skip fallback to the other provider.
+        api_key: Optional NCBI API key for SRA E-utilities requests.
 
     Returns:
         tuple: (success, data, source) where source is "ena", "sra", or "none".
@@ -97,7 +99,7 @@ def get_run_info(
 
     def _query_sra():
         logging.debug("Querying SRA for metadata...")
-        return get_sra_metadata(sra_query, is_accession, limit=limit)
+        return get_sra_metadata(sra_query, is_accession, limit=limit, api_key=api_key)
 
     query_fn = {"ena": _query_ena, "sra": _query_sra}
 

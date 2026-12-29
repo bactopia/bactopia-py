@@ -195,6 +195,60 @@ class TestGetSraMetadata:
         assert len(data) == 3
 
 
+class TestSraApiKey:
+    def test_api_key_forwarded_to_sraweb(self, mocker):
+        mock_db = mocker.MagicMock()
+        mock_db.search_sra.return_value = None
+        mock_sraweb = mocker.patch(
+            "bactopia.databases.sra.SRAweb", return_value=mock_db
+        )
+
+        from bactopia.databases.sra import get_sra_metadata
+
+        get_sra_metadata("SRR38440076", is_accession=True, limit=10, api_key="secret")
+        mock_sraweb.assert_called_once_with(api_key="secret")
+
+    def test_default_sraweb_unauthenticated(self, mocker):
+        mock_db = mocker.MagicMock()
+        mock_db.search_sra.return_value = None
+        mock_sraweb = mocker.patch(
+            "bactopia.databases.sra.SRAweb", return_value=mock_db
+        )
+
+        from bactopia.databases.sra import get_sra_metadata
+
+        get_sra_metadata("SRR38440076", is_accession=True, limit=10)
+        mock_sraweb.assert_called_once_with(api_key=None)
+
+    def test_api_key_included_in_eutils_request(self, mocker):
+        mock_response = mocker.MagicMock()
+        mock_response.json.return_value = {"esearchresult": {"count": "0"}}
+        mock_post = mocker.patch(
+            "pysradb.sraweb.requests.post", return_value=mock_response
+        )
+
+        from bactopia.databases.sra import get_sra_metadata
+
+        get_sra_metadata("SRR38440076", is_accession=True, limit=10, api_key="secret")
+
+        data = mock_post.call_args.kwargs["data"]
+        assert data["api_key"] == "secret"
+
+    def test_no_api_key_in_eutils_request_by_default(self, mocker):
+        mock_response = mocker.MagicMock()
+        mock_response.json.return_value = {"esearchresult": {"count": "0"}}
+        mock_post = mocker.patch(
+            "pysradb.sraweb.requests.post", return_value=mock_response
+        )
+
+        from bactopia.databases.sra import get_sra_metadata
+
+        get_sra_metadata("SRR38440076", is_accession=True, limit=10)
+
+        data = mock_post.call_args.kwargs["data"]
+        assert "api_key" not in data
+
+
 class TestProviderParity:
     """Verify parse_accessions produces identical output from ENA and SRA data.
 

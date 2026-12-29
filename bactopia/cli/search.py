@@ -32,6 +32,7 @@ click.rich_click.OPTION_GROUPS = {
                 "--exact-taxon",
                 "--provider",
                 "--only-provider",
+                "--ncbi-api-key",
                 "--limit",
                 "--accession-limit",
                 "--biosample-subset",
@@ -325,6 +326,12 @@ def parse_query(q, accession_limit, exact_taxon=False):
     help="If available, use NCBI genome size for species",
 )
 @click.option(
+    "--ncbi-api-key",
+    "-k",
+    envvar="NCBI_API_KEY",
+    help="The API key to use for the NCBI API (If set, falls back on NCBI_API_KEY environment variable)",
+)
+@click.option(
     "--include-empty",
     is_flag=True,
     help="Include metadata columns that are empty for all rows",
@@ -345,6 +352,7 @@ def search(
     min_coverage,
     genome_size,
     use_ncbi_genome_size,
+    ncbi_api_key,
     include_empty,
     force,
     verbose,
@@ -423,6 +431,7 @@ def search(
             limit=limit,
             provider=provider,
             only_provider=only_provider,
+            api_key=ncbi_api_key,
         )
         results += query_results
         if success:
@@ -448,6 +457,7 @@ def search(
                     limit=limit,
                     provider=fallback,
                     only_provider=True,
+                    api_key=ncbi_api_key,
                 )
                 if fb_success:
                     results += fb_results

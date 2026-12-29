@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0
+
+- add support for NCBI API key fallback via environment variable in `bactopia-search`
+- remove CLAUDE.md and .claude/, as Claude Code uses AGENTS.md and .agents/ natively now
+
 ## 2.4.2
 
 - `bactopia-docs` defaults to `.agents/docs` and `.agents/skills` (agents.md layout migration)
