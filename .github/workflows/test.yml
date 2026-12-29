@@ -16,10 +16,11 @@ jobs:
       run:
         shell: bash -el {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: conda-incubator/setup-miniconda@v3
+      - uses: conda-incubator/setup-miniconda@v4
         with:
+          miniforge-version: "latest"
           python-version: ${{ matrix.python-version }}
           channels: conda-forge,bioconda
           channel-priority: strict
@@ -39,7 +40,6 @@ jobs:
 
       - name: Upload coverage
         if: matrix.python-version == '3.10'
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         with:
           files: coverage.xml
-          fail_ci_if_not_found: false

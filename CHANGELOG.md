@@ -4,6 +4,7 @@
 
 - add support for NCBI API key fallback via environment variable in `bactopia-search`
 - remove CLAUDE.md and .claude/, as Claude Code uses AGENTS.md and .agents/ natively now
+- update github actions
 
 ## 2.4.2
 
